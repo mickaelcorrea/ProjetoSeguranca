@@ -1,0 +1,44 @@
+stages:
+  - validate
+  - test
+  - quality
+  - build
+
+# 1. ETAPA DE VALIDAÇÃO
+lint-code:
+  stage: validate
+  image: python:3.12-slim
+  script:
+    - pip install flake8
+    - flake8 app/ --exclude=venv,.git
+
+# 2. ETAPA DE TESTES
+run-tests:
+  stage: test
+  image: python:3.12-slim
+  script:
+    - pip install -r app/requirements.txt
+    - python -m unittest discover -s app/todo_project
+
+# 3. ETAPA DE QUALIDADE (SONARQUBE)
+sonarqube-check:
+  stage: quality
+  image: 
+    name: sonarsource/sonar-scanner-cli:latest
+    entrypoint: [""]
+  variables:
+    SONAR_USER_HOME: "${CI_PROJECT_DIR}/.sonar"
+    GIT_DEPTH: "0"
+  script:
+    - sonar-scanner
+  allow_failure: true # Permite continuar para o build enquanto ajusta o Sonar
+
+# 4. ETAPA DE BUILD DOCKER
+build-docker-image:
+  stage: build
+  image: docker:24.0.5
+  services:
+    - docker:24.0.5-dind
+  script:
+    - cd app
+    - docker build -t app:0.1 .

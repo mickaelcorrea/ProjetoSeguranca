@@ -1,0 +1,21 @@
+version: '3.8'
+
+services:
+  web:
+    # Diz ao Compose onde está o Dockerfile para construir a imagem automaticamente
+    build:
+      context: ./app
+      dockerfile: Dockerfile
+    
+    # Nome que a imagem gerada receberá
+    image: task-manager-devsecops:0.1
+    
+    # Mapeamento de portas (Porta da sua máquina : Porta de dentro do container)
+    ports:
+      - "8080:8080"
+    
+    # Variáveis de ambiente para forçar o Flask a rodar na porta e host corretos
+    environment:
+      - FLASK_RUN_PORT=8080
+      - FLASK_RUN_HOST=0.0.0.0
+      - FLASK_ENV=development
